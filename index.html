@@ -45,6 +45,7 @@
         }
 
         .upload-area {
+            display: block;
             border: 2px dashed #667eea;
             border-radius: 12px;
             padding: 40px 20px;
@@ -390,8 +391,7 @@
             }
         });
 
-        // 点击上传
-
+        // 文件输入处理
         fileInput.addEventListener('change', (e) => {
             if (e.target.files.length > 0) {
                 handleFile(e.target.files[0]);
@@ -510,7 +510,6 @@
 
                     xhr.open('POST', '/convert');
                     xhr.send(formData);
-                });
                 });
             } catch (error) {
                 console.error('转换失败:', error);
