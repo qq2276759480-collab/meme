@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>meme - 视频转音频</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            width: 100%;
+            max-width: 500px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .upload-area {
+            border: 2px dashed #667eea;
+            border-radius: 12px;
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #f8f9ff;
+        }
+
+        .upload-area:hover {
+            background: #f0f2ff;
+            border-color: #764ba2;
+        }
+
+        .upload-area.dragover {
+            background: #e8ebff;
+            border-color: #667eea;
+            transform: scale(1.02);
+        }
+
+        .upload-icon {
+            font-size: 48px;
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .upload-text {
+            color: #333;
+            font-size: 16px;
+            margin-bottom: 8px;
+        }
+
+        .upload-hint {
+            color: #999;
+            font-size: 12px;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .format-options {
+            display: flex;
+            gap: 10px;
+            margin: 25px 0;
+        }
+
+        .format-btn {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .format-btn.active {
+            border-color: #667eea;
+            background: #f8f9ff;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .convert-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .convert-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .convert-btn:active {
+            transform: translateY(0);
+        }
+
+        .convert-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .progress-container {
+            margin: 20px 0;
+            display: none;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: #333;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .output-area {
+            margin-top: 30px;
+            display: none;
+            text-align: center;
+        }
+
+        .output-area.show {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .audio-player {
+            width: 100%;
+            margin: 15px 0;
+        }
+
+        .download-btn {
+            display: inline-block;
+            padding: 12px 30px;
+            background: #28a745;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: background 0.3s ease;
+        }
+
+        .download-btn:hover {
+            background: #218838;
+        }
+
+        .error-message {
+            color: #dc3545;
+            background: #f8d7da;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 20px;
+            display: none;
+            font-size: 14px;
+        }
+
+        .file-info {
+            margin: 15px 0;
+            padding: 10px;
+            background: #f8f9ff;
+            border-radius: 8px;
+            font-size: 14px;
+            color: #333;
+        }
+
+        .file-info span {
+            display: block;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #e0e0e0;
+            color: #999;
+            font-size: 12px;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 20px;
+            }
+
+            .upload-area {
+                padding: 30px 15px;
+            }
+
+            .format-options {
+                gap: 8px;
+            }
+
+            .format-btn {
+                padding: 10px;
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎬 meme</h1>
+        <p class="subtitle">视频转音频小工具</p>
+
+        <div class="upload-area" id="uploadArea">
+            <div class="upload-icon">📁</div>
+            <div class="upload-text">点击选择视频文件</div>
+            <div class="upload-hint">支持 MP4、AVI、MOV、MKV 等格式</div>
+            <input type="file" id="fileInput" accept="video/*">
+        </div>
+
+        <div class="format-options" id="formatOptions" style="display: none;">
+            <button class="format-btn active" data-format="mp3">MP3</button>
+            <button class="format-btn" data-format="wav">WAV</button>
+            <button class="format-btn" data-format="aac">AAC</button>
+            <button class="format-btn" data-format="m4a">M4A</button>
+        </div>
+
+        <div class="file-info" id="fileInfo" style="display: none;">
+            <span id="fileName">文件名</span>
+            <span id="fileSize">文件大小</span>
+        </div>
+
+        <button class="convert-btn" id="convertBtn" disabled>转换为音频</button>
+
+        <div class="progress-container" id="progressContainer">
+            <div class="progress-label">
+                <span id="progressText">处理中...</span>
+                <span id="progressPercent">0%</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+        </div>
+
+        <div class="error-message" id="errorMessage"></div>
+
+        <div class="output-area" id="outputArea">
+            <div class="file-info">
+                <span>✅ 转换完成！</span>
+                <span id="outputFileName"></span>
+            </div>
+            <audio class="audio-player" id="audioPlayer" controls></audio>
+            <button class="download-btn" id="downloadBtn">下载音频</button>
+            <button class="convert-btn" id="resetBtn" style="margin-top: 10px; background: #6c757d;">转换另一个</button>
+        </div>
+
+        <div class="footer">
+            由 FFmpeg 驱动 · 100% 安全 · 转换速度快
+        </div>
+    </div>
+
+    <script>
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const formatOptions = document.getElementById('formatOptions');
+        const fileInfo = document.getElementById('fileInfo');
+        const fileNameSpan = document.getElementById('fileName');
+        const fileSizeSpan = document.getElementById('fileSize');
+        const convertBtn = document.getElementById('convertBtn');
+        const progressContainer = document.getElementById('progressContainer');
+        const progressFill = document.getElementById('progressFill');
+        const progressText = document.getElementById('progressText');
+        const progressPercent = document.getElementById('progressPercent');
+        const errorMessage = document.getElementById('errorMessage');
+        const outputArea = document.getElementById('outputArea');
+        const audioPlayer = document.getElementById('audioPlayer');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const outputFileNameSpan = document.getElementById('outputFileName');
+
+        let currentFile = null;
+        let selectedFormat = 'mp3';
+        let currentOutputFilename = null;
+
+        function handleFile(file) {
+            if (!file.type.startsWith('video/')) {
+                showError('请选择视频文件');
+                return;
+            }
+
+            currentFile = file;
+            fileNameSpan.textContent = file.name;
+            fileSizeSpan.textContent = formatSize(file.size);
+
+            uploadArea.style.display = 'none';
+            fileInfo.style.display = 'block';
+            formatOptions.style.display = 'flex';
+            convertBtn.disabled = false;
+            errorMessage.style.display = 'none';
+            outputArea.classList.remove('show');
+        }
+
+        function showError(message) {
+            errorMessage.textContent = message;
+            errorMessage.style.display = 'block';
+            setTimeout(() => {
+                errorMessage.style.display = 'none';
+            }, 3000);
+        }
+
+        function formatSize(bytes) {
+            if (bytes < 1024 * 1024) {
+                return (bytes / 1024).toFixed(1) + ' KB';
+            }
+            return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+        }
+
+        // 拖拽事件
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+
+            if (e.dataTransfer.files.length > 0) {
+                handleFile(e.dataTransfer.files[0]);
+            }
+        });
+
+        // 点击上传
+        uploadArea.addEventListener('click', () => {
+            fileInput.click();
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                handleFile(e.target.files[0]);
+            }
+        });
+
+        // 格式选择
+        formatOptions.addEventListener('click', (e) => {
+            if (e.target.classList.contains('format-btn')) {
+                document.querySelectorAll('.format-btn').forEach(btn => btn.classList.remove('active'));
+                e.target.classList.add('active');
+                selectedFormat = e.target.dataset.format;
+            }
+        });
+
+        // 转换按钮
+        convertBtn.addEventListener('click', async () => {
+            if (!currentFile) return;
+            await convertVideoToAudio(currentFile, selectedFormat);
+        });
+
+        async function convertVideoToAudio(file, format) {
+            convertBtn.disabled = true;
+            convertBtn.textContent = '处理中...';
+            progressContainer.style.display = 'block';
+            outputArea.classList.remove('show');
+            errorMessage.style.display = 'none';
+            progressPercent.textContent = '0%';
+            progressFill.style.width = '0%';
+
+            try {
+                const formData = new FormData();
+                formData.append('file', file);
+                formData.append('format', format);
+
+                progressText.textContent = '上传文件...';
+                progressPercent.textContent = '10%';
+                progressFill.style.width = '10%';
+
+                // 创建 xhr 以便监听上传进度
+                const xhr = new XMLHttpRequest();
+
+                // 监听上传进度
+                xhr.upload.addEventListener('progress', (e) => {
+                    if (e.lengthComputable) {
+                        const percentComplete = Math.round((e.loaded / e.total) * 30) + 10;
+                        progressPercent.textContent = percentComplete + '%';
+                        progressFill.style.width = percentComplete + '%';
+                        progressText.textContent = '上传文件中...';
+                    }
+                });
+
+                // 发送请求
+                return new Promise((resolve, reject) => {
+                    xhr.onload = () => {
+                        if (xhr.status === 200) {
+                            const data = JSON.parse(xhr.responseText);
+
+                            progressText.textContent = '转换完成！';
+                            progressPercent.textContent = '100%';
+                            progressFill.style.width = '100%';
+
+                            currentOutputFilename = data.filename;
+                            outputFileNameSpan.textContent = data.filename;
+
+                            // 生成音频 URL
+                            const audioUrl = `/uploads/${data.filename}`;
+                            audioPlayer.src = audioUrl;
+
+                            // 设置下载按钮
+                            downloadBtn.onclick = async () => {
+                                const a = document.createElement('a');
+                                a.href = `/download/${data.filename}`;
+                                a.download = data.filename;
+                                document.body.appendChild(a);
+                                a.click();
+                                document.body.removeChild(a);
+                            };
+
+                            setTimeout(() => {
+                                progressContainer.style.display = 'none';
+                                outputArea.classList.add('show');
+                                convertBtn.disabled = false;
+                                convertBtn.textContent = '转换为音频';
+                            }, 500);
+
+                            resolve();
+                        } else {
+                            const data = JSON.parse(xhr.responseText);
+                            throw new Error(data.error || '转换失败');
+                        }
+                    };
+
+                    xhr.onerror = () => {
+                        reject(new Error('网络错误'));
+                    };
+
+                    xhr.onprogress = () => {
+                        progressText.textContent = '处理中...';
+                        progressPercent.textContent = '50%';
+                        progressFill.style.width = '50%';
+                    };
+
+                    progressText.textContent = '处理中...';
+                    progressPercent.textContent = '40%';
+                    progressFill.style.width = '40%';
+
+                    xhr.open('POST', '/convert');
+                    xhr.send(formData);
+                });
+            } catch (error) {
+                console.error('转换失败:', error);
+                showError('转换失败: ' + error.message);
+                convertBtn.disabled = false;
+                convertBtn.textContent = '转换为音频';
+                progressContainer.style.display = 'none';
+            }
+        }
+
+        // 重置按钮
+        resetBtn.addEventListener('click', () => {
+            uploadArea.style.display = 'block';
+            fileInfo.style.display = 'none';
+            formatOptions.style.display = 'none';
+            fileInput.value = '';
+            currentFile = null;
+            audioPlayer.src = '';
+            convertBtn.disabled = true;
+            convertBtn.textContent = '转换为音频';
+            outputArea.classList.remove('show');
+            progressContainer.style.display = 'none';
+            progressFill.style.width = '0%';
+        });
+    </script>
+</body>
+</html>
